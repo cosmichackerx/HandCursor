@@ -2,21 +2,55 @@
 
 <img src="docs/logo.png" width="110" alt="HandCursor logo">
 
-# HandCursor
+# HandCursor: hand gesture mouse control for Windows
 
-**Control your Windows PC by moving your hand in front of a camera.**
+**Point to move. Pinch to click. All you need is a webcam or an Android phone.**
 
 [![Build](https://github.com/cosmichackerx/HandCursor/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/cosmichackerx/HandCursor/actions/workflows/build.yml)
 [![Latest release](https://img.shields.io/github/v/release/cosmichackerx/HandCursor)](https://github.com/cosmichackerx/HandCursor/releases/latest)
 [![MIT license](https://img.shields.io/github/license/cosmichackerx/HandCursor)](LICENSE)
 
-[**Download for Windows**](https://github.com/cosmichackerx/HandCursor/releases/latest) · [Gestures](#-gestures) · [How it works](#-how-it-works) · [Screenshots](#-screenshots)
+[**Download for Windows**](https://github.com/cosmichackerx/HandCursor/releases/latest) · [Gestures](#-gestures) · [How it works](#-how-it-works) · [Screenshots](#-screenshots) · [FAQ](#-faq)
 
-<img src="docs/home.png" width="820" alt="The Home tab, following a pointing hand and showing Moving cursor">
+<img src="docs/demo.gif" width="760" alt="HandCursor recognising a hand as it points, pinches to click, right-clicks, scrolls and moves a window">
 
 </div>
 
-Move the cursor, click, drag, scroll, switch windows and type, all without touching the mouse. Everything runs on your PC; no video leaves it. Built with Python, Google MediaPipe and OpenCV.
+HandCursor is a free, open-source virtual mouse and keyboard. Move the cursor, click, drag, scroll, switch windows and type in any app, all without touching the mouse. Hand tracking runs on your PC, so no video leaves it. Built with Python, Google MediaPipe and OpenCV.
+
+## 🚀 Quick Start
+
+You need Windows 10 or 11 and a webcam, or an Android phone and its USB cable.
+
+### Download the app
+
+1. Get **HandCursor-windows-x64.zip** from the [latest release](https://github.com/cosmichackerx/HandCursor/releases/latest) and extract it.
+2. Open the **HandCursor** folder and run **HandCursor.exe**. Python isn't needed.
+
+The app isn't code-signed, so Windows may show "Windows protected your PC". If you trust the download, choose **More info**, then **Run anyway**.
+
+### Or run it from source
+
+This needs [Python](https://www.python.org/downloads/). HandCursor is developed and tested on Python 3.15.
+
+```powershell
+git clone https://github.com/cosmichackerx/HandCursor.git
+cd HandCursor
+py -3.15 -m pip install -r requirements.txt
+py -3.15 main.py
+```
+
+After the first time, you can double-click **`run.bat`**.
+
+### Use it
+- Press **Start**, or **Ctrl + Alt + H** from any app, to start or stop tracking.
+- Open **Practice** to try every gesture on a target.
+- Settings live in tabs, apply right away and save by themselves. **Cursor feel** on the Home tab has three presets.
+- **Alter Cam** uses an Android phone as the camera through its USB cable, for PCs without one. The tab lists the steps. Android 12 or newer needs no app on the phone; older phones use the IP Webcam app. The first time, the tab downloads 11 MB from the official [scrcpy](https://github.com/Genymobile/scrcpy) release into `tools/`.
+- **Mini view** shows a small always-on-top camera window while you work in other apps.
+- Minimizing sends HandCursor to the **system tray**, where it keeps running. You can turn this off in **General**.
+
+---
 
 ## 🧠 Features at a glance
 
@@ -114,10 +148,10 @@ flowchart TD
 | ![The Cursor tab, with speed, steadiness and pinch settings](docs/cursor.png) | ![The Keyboard tab, with typing style and opening settings](docs/keyboard-settings.png) |
 | **Camera** | **Alter Cam** |
 | ![The Camera tab, with device and detection settings](docs/camera.png) | ![The Alter Cam tab, with the steps for connecting a phone](docs/alter-cam.png) |
-| **General** | **Light theme** |
+| **General** | **Home, light theme** |
 | ![The General tab, with theme, start-up and tray settings](docs/general.png) | ![The Home tab in the light theme, following an open hand](docs/home-light.png) |
 
-The hand in these pictures is a drawing, used in place of a camera image.
+The hand in the pictures and the animation is a drawing, used in place of a camera image.
 
 ---
 
@@ -167,40 +201,6 @@ One hand works too. Very quick taps can fall between camera frames, and two hand
 ### Virtual typing world
 
 `tests/virtual_world/hand_world.py` simulates hands typing on a slow, noisy webcam. `python scripts/learn_touch_typing.py` searches for the best tap settings there, scores them on phrases it never trained on, and saves them to `assets/touch_tuning.json`, which the app loads at startup. These results come from simulated hands, so real accuracy may differ.
-
----
-
-## 🚀 Quick Start
-
-You need Windows 10 or 11 and a webcam, or an Android phone and its USB cable.
-
-### Download the app
-
-1. Get **HandCursor-windows-x64.zip** from the [latest release](https://github.com/cosmichackerx/HandCursor/releases/latest) and extract it.
-2. Open the **HandCursor** folder and run **HandCursor.exe**. Python isn't needed.
-
-The app isn't code-signed, so Windows may show "Windows protected your PC". If you trust the download, choose **More info**, then **Run anyway**.
-
-### Or run it from source
-
-This needs [Python](https://www.python.org/downloads/). HandCursor is developed and tested on Python 3.15.
-
-```powershell
-git clone https://github.com/cosmichackerx/HandCursor.git
-cd HandCursor
-py -3.15 -m pip install -r requirements.txt
-py -3.15 main.py
-```
-
-After the first time, you can double-click **`run.bat`**.
-
-### Use it
-- Press **Start**, or **Ctrl + Alt + H** from any app, to start or stop tracking.
-- Open **Practice** to try every gesture on a target.
-- Settings live in tabs, apply right away and save by themselves. **Cursor feel** on the Home tab has three presets.
-- **Alter Cam** uses an Android phone as the camera through its USB cable, for PCs without one. The tab lists the steps. Android 12 or newer needs no app on the phone; older phones use the IP Webcam app. The first time, the tab downloads 11 MB from the official [scrcpy](https://github.com/Genymobile/scrcpy) release into `tools/`.
-- **Mini view** shows a small always-on-top camera window while you work in other apps.
-- Minimizing sends HandCursor to the **system tray**, where it keeps running. You can turn this off in **General**.
 
 ---
 
@@ -298,6 +298,22 @@ git push origin v1.1.0
 ```
 
 ---
+
+## ❓ FAQ
+
+**Do I need special hardware?** No. Any webcam should work, or an Android phone on a USB cable.
+
+**Do I need Python?** Not for the [download](https://github.com/cosmichackerx/HandCursor/releases/latest). You need it only to run the source code.
+
+**Is my camera video uploaded?** No. Hand tracking runs on your PC. The only thing HandCursor downloads is the phone camera tool, if you choose to set up Alter Cam.
+
+**Does it work on macOS or Linux?** Not yet. It uses Windows features to move the mouse and type.
+
+**Clicks happen by accident, or get missed?** Adjust **Pinch reach** in the **Cursor** tab. The live bar shows how close your fingers are to a click.
+
+## 🤝 Contributing
+
+Bug reports, ideas and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). If HandCursor is useful to you, a ⭐ helps other people find it.
 
 ## 🙏 Credits
 

@@ -1,0 +1,35 @@
+name: Something isn't working
+description: Report a crash, a missed gesture or another problem
+labels: [bug]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HandCursor version
+      placeholder: v1.0.0, or running from source
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: Camera
+      placeholder: Built-in webcam, USB webcam, or phone model
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything else?
+      description: Lighting, distance from the camera, or a screenshot. Check that pictures don't show anything private.
