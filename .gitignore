@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Made by the app on each PC
+settings.json
+diagnostics/
+screenshots/
+tools/
+
+# Offline copies of the pip packages
+wheels/
+
+# Editors and Windows
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

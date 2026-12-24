@@ -1,0 +1,184 @@
+# 🖐️ HandCursor
+
+Control your Windows PC by moving your hand in front of a webcam: move the cursor, click, drag, scroll, switch windows and type. Everything runs on your PC; no video leaves it.
+
+Built with Python, Google MediaPipe and OpenCV.
+
+![The Gestures tab, listing every gesture with an on/off switch](docs/gestures.png)
+
+---
+
+## 🎯 Gestures
+
+| Gesture | Visual | Action | How to Perform |
+|---|---|---|---|
+| **Move Cursor** | ☝️ | **Smooth Cursor Glide** | Point your index finger. Move slowly for precision, quickly to cross the screen. The cursor rests when your hand does. |
+| **Move Window** | ✊ → 🖐️ | **Move the App Window Under the Cursor** | Point at a window, close all fingers into a fist, move your hand, then open it to release. |
+| **Show Open Windows** | 👐 | **Windows Task View** | Hold both hands open and visible for four consecutive frames to show windows on the current desktop. |
+| **Minimize Window** | 🖐️ ↓ | **Minimize the Foreground Window** | Hold your palm open, then make a deliberate downward swipe. |
+| **Left Click** | 🤏 | **Left Click** | Touch your thumb to your index fingertip, then let go. Pinch twice to double-click. |
+| **Drag** | 🤏 → move | **Drag, Select Text, Move Files** | Pinch, keep holding, move your hand, then let go to drop. |
+| **Right Click** | ✌️ | **Right Click (Context Menu)** | While pointing, raise your middle finger next to your index finger. |
+| **Scroll** | Three fingers | **Scroll Up or Down** | Raise index, middle and ring fingers, then move your hand up or down. Further from where you started is faster. |
+| **Virtual Keyboard** | ✋ ↑ | **Semi-Transparent On-Screen Keyboard** | Raise an open hand straight up from low in the camera view. Full details below. |
+
+---
+
+## ⌨️ Virtual Keyboard
+
+Type into any app without touching the laptop. The keyboard floats over your work and never takes focus, so text goes to the window you were already using.
+
+**Open it** by starting with a hand low in the camera view, palm open, and raising it straight up. **Close it** by lowering your hands out of view or pressing **✕**. It also closes after 2.5 seconds without a hand.
+
+Choose a style in the **Keyboard** tab.
+
+### Two-hand touch typing (default)
+
+See-through hands on the keyboard show where your fingers are. Hold your hands upright with your palms facing the camera, like touching a screen in the air.
+
+| Action | How |
+|---|---|
+| **Aim** | Hover a fingertip over a key. Keys under your fingertips light up. |
+| **Press** | Bend that one finger down and back, taking about a quarter of a second. Its ring fills as it nears a press, then the key flashes and clicks. |
+| **Space** | Pinch thumb to index fingertip, on either hand. |
+| **Repeat** | Keep the finger bent on ⌫, Del, Space or an arrow key. |
+
+One hand works too. Very quick taps can fall between camera frames, and two hands track more slowly than one, so a deliberate rhythm is more accurate than speed.
+
+### One-hand palm and pinch
+
+| Action | How |
+|---|---|
+| **Choose a row** | Move your hand up or down. |
+| **Choose a column** | Move your hand left or right. |
+| **Press the highlighted key** | Touch your thumb to your index fingertip. The highlighted key is locked while you pinch. |
+| **Repeat** | Keep pinching on ⌫, Del, Space or an arrow key. |
+
+### Both modes
+
+- **Shift, Ctrl and Alt:** tap for the next key only, or tap twice quickly to lock until you tap again. In touch mode you can also hold one down with a bent finger and tap other keys, like Ctrl+C on a real keyboard. Shortcuts are sent as one unit, so a modifier can't get stuck.
+- **Caps** stays on, and **?123** switches to symbols.
+- **Automatic placement:** the keyboard finds your text cursor and slides to the top or bottom of the screen to stay clear of it. If an app hides its cursor, it uses the mouse position instead.
+- While the keyboard is open, your hands control only the keyboard: the cursor stays still and clicks are off.
+- Keep your whole hand in view, because the tracker ignores a partly visible hand.
+- Turn the feature off in the **Gestures** tab, and the key sound in the **Keyboard** tab.
+- Windows blocks typing into apps running as administrator unless HandCursor also runs as administrator.
+- The **Keyboard** tab also sets the opacity, how far the hand must rise, and when the keyboard closes by itself.
+
+### Virtual typing world
+
+`tests/virtual_world/hand_world.py` simulates hands typing on a slow, noisy webcam. `python scripts/learn_touch_typing.py` searches for the best tap settings there, scores them on phrases it never trained on, and saves them to `assets/touch_tuning.json`, which the app loads at startup. These results come from simulated hands, so real accuracy may differ.
+
+---
+
+## 🚀 Quick Start
+
+You need Windows 10 or 11, a webcam (or an Android phone and its USB cable), and [Python](https://www.python.org/downloads/). HandCursor is developed and tested on Python 3.15.
+
+### 1. Install
+
+```powershell
+git clone https://github.com/cosmichackerx/HandCursor.git
+cd HandCursor
+py -3.15 -m pip install -r requirements.txt
+```
+
+### 2. Run
+
+Double-click **`run.bat`**, or:
+
+```powershell
+py -3.15 main.py
+```
+
+### 3. Use it
+- Press **Start**, or **Ctrl + Alt + H** from any app, to start or stop tracking.
+- Open **Practice** to try every gesture on a target.
+
+  ![The Practice tab, showing the drag exercise](docs/practice.png)
+
+- Settings live in tabs, apply right away and save by themselves. **Cursor feel** on the Home tab has three presets.
+- **Alter Cam** uses an Android phone as the camera through its USB cable, for PCs without one. The tab lists the steps. Android 12 or newer needs no app on the phone; older phones use the IP Webcam app. The first time, the tab downloads 11 MB from the official [scrcpy](https://github.com/Genymobile/scrcpy) release into `tools/`.
+
+  ![The Alter Cam tab, with the steps for connecting a phone](docs/alter-cam.png)
+
+- **Mini view** shows a small always-on-top camera window while you work in other apps.
+- Minimizing sends HandCursor to the **system tray**, where it keeps running. You can turn this off in **General**.
+
+---
+
+## 🎛️ Technical Highlights & Engineering Features
+
+- **Aim Protection**: The cursor stops as soon as your fingers start closing, and a click lands where you were aiming before they moved. After a click it carries on from the same spot.
+- **Trackpad-Style Movement**: Cursor speed follows hand speed. To tie each hand position to a fixed screen position instead, choose **Cursor → Style → Direct**.
+- **Pinch Reach**: The Cursor tab has a live bar showing how close your fingers are to a click. Lower the setting if clicks happen by accident; raise it if pinches are missed.
+- **Power Saving**: With no hand in view for five seconds, detection slows down until one appears.
+- **Jitter Leash**: Small tremors inside a short leash move nothing, and real movement starts without a jump.
+- **Hand Candidate Filtering**: Tracks up to two validated hands for two-hand gestures, ranking candidates by palm scale, bounding-box size, confidence, and temporal consistency.
+- **Sticky Hand Lock**: Once you start moving the cursor, the temporal centroid tracker locks onto your hand, preventing tracking from hopping to other people entering the room.
+- **Distance-Invariant Scale-Normalized Pinch**: Automatically normalizes pinch distance against palm geometry (`dist(WRIST, MIDDLE_MCP)`), ensuring clicks trigger consistently whether you sit 30cm or 2 meters from the camera.
+- **Active ROI Interaction Margins**: Comfortable central bounding box (15% margin) enables reaching all 4 monitor corners without stretching your arm outside the camera frame.
+- **Newest-Frame Camera Thread**: The webcam is read on its own thread, so tracking always works on the latest frame. The preview is drawn only while the Home tab or mini view is visible.
+- **Low-Light Noise Control**: Applies only mild enhancement in very dark frames to avoid amplifying fabric texture and sensor noise.
+- **Native Win32 Low Latency**: Utilizes direct Windows OS API calls via ctypes for near-instant cursor response.
+- **Gesture Confirmation & Safe Window Moves**: Click, grab, and release gestures require stable consecutive frames. False gesture changes cannot click during an active drag, and popup menus or HandCursor's own windows are not moved.
+- **False-Hand Rejection**: Confidence limits, landmark-shape checks and stable reacquisition reduce detections on faces, clothing and background objects. Adjust the limits in the **Camera** tab. During a grab, brief dropouts keep the grip before timing out safely.
+- **Two-Hand Task View**: Holding both validated hands open for four consecutive frames sends Windows `Win+Tab` once, showing open windows on the current desktop; closing either hand rearms it.
+
+---
+
+## 📁 Project Architecture
+
+```
+HandCursor/
+├── main.py                  # Application entry point
+├── config.py                # Settings persistence (JSON)
+├── run.bat                  # One-click Windows launcher
+├── run.ps1                  # PowerShell launcher
+├── requirements.txt         # Dependency declarations
+├── core/
+│   ├── hand_tracker.py      # MediaPipe HandLandmarker wrapper with closest-hand isolation
+│   ├── gesture_engine.py    # Move, drag, click gestures with aim protection
+│   ├── cursor_controller.py # Native Win32 cursor, click & key actions
+│   ├── camera.py            # Webcam thread that keeps only the newest frame
+│   ├── phone_camera.py      # Phone camera over USB
+│   ├── pointer_motion.py    # Hand movement to cursor movement
+│   ├── smoothing.py         # 1 Euro filter
+│   ├── window_mover.py      # Steps for moving a window
+│   ├── flicker_logger.py    # Local diagnostics report
+│   ├── touch_typing.py      # Two-hand fingertip tap detection
+│   ├── key_click.py         # Click sound
+│   ├── hotkey.py            # Ctrl + Alt + H from any app
+│   ├── focus_locator.py     # Finds the text cursor for keyboard placement
+│   └── virtual_keyboard.py  # Raise detection, key selection & pinch presses
+├── gui/
+│   ├── app.py               # Window, tracking loop and mouse actions
+│   ├── main_view.py         # Sidebar and the page for each tab
+│   ├── alter_cam.py         # Alter Cam tab
+│   ├── practice.py          # Guided gesture practice
+│   ├── theme.py             # Colours, fonts and icons (light and dark)
+│   ├── widgets.py           # Cards and setting rows
+│   ├── keyboard_overlay.py  # Semi-transparent, focus-free keyboard window
+│   ├── overlay.py           # Draggable mini view
+│   └── tray.py              # System tray icon
+├── assets/
+│   ├── hand_landmarker.task # Offline Google MediaPipe model bundle
+│   ├── key_click.wav        # Click sound
+│   ├── touch_tuning.json    # Learned typing settings
+│   └── icon.jpg             # App icon artwork
+├── scripts/                 # Typing trainer and gesture checks
+└── tests/                   # Automated tests, with simulated hands
+```
+
+Run the tests with:
+
+```powershell
+py -3.15 -m unittest discover -s tests
+```
+
+---
+
+## 🙏 Credits
+
+- `assets/hand_landmarker.task` is Google's [MediaPipe](https://github.com/google-ai-edge/mediapipe) hand model.
+- Alter Cam's direct connection uses [scrcpy](https://github.com/Genymobile/scrcpy), downloaded separately when you set it up.

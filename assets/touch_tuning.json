@@ -1,0 +1,49 @@
+{
+  "params": {
+    "tap_drop": 0.09258347228815308,
+    "confirm_ratio": 0.5489175133784651,
+    "onset_seconds": 0.2866250631431954,
+    "settle_fraction": 0.6371581390645825,
+    "rest_rate": 0.07957014364761435,
+    "rearm_fraction": 0.3055068261758789,
+    "near_miss_ratio": 0.5847993218041344,
+    "whole_hand_fingers": 4,
+    "tip_smoothing": 0.7348598228501396
+  },
+  "held_out_accuracy": 0.854,
+  "held_out_worlds": {
+    "9 FPS, 2 hands, jitter 0.004": {
+      "accuracy": 0.826,
+      "wpm": 13.8
+    },
+    "12 FPS, 2 hands, jitter 0.004": {
+      "accuracy": 0.742,
+      "wpm": 12.4
+    },
+    "15 FPS, 2 hands, jitter 0.004": {
+      "accuracy": 0.952,
+      "wpm": 16.3
+    },
+    "18 FPS, 2 hands, jitter 0.004": {
+      "accuracy": 0.925,
+      "wpm": 16.5
+    },
+    "12 FPS, 2 hands, jitter 0.007": {
+      "accuracy": 0.464,
+      "wpm": 21.2
+    },
+    "15 FPS, 2 hands, jitter 0.002": {
+      "accuracy": 0.968,
+      "wpm": 16.1
+    },
+    "12 FPS, 1 hand, jitter 0.004": {
+      "accuracy": 0.931,
+      "wpm": 13.2
+    },
+    "24 FPS, 2 hands, jitter 0.004": {
+      "accuracy": 0.949,
+      "wpm": 16.5
+    }
+  },
+  "source": "scripts/learn_touch_typing.py (simulated hands)"
+}
