@@ -26,9 +26,21 @@ def setup_logging() -> None:
         level=logging.INFO,
         format=log_format,
         handlers=[
-            logging.StreamHandler(sys.stdout),
+            # The packaged app has no console to write to.
+            logging.StreamHandler(sys.stdout) if sys.stdout else logging.NullHandler(),
         ],
     )
+
+
+def check() -> int:
+    """Run hand tracking once without a window or camera, to test a build."""
+    import numpy as np
+
+    from core.hand_tracker import HandTracker
+
+    with HandTracker() as tracker:
+        tracker.process(np.zeros((480, 640, 3), np.uint8))
+    return 0
 
 
 def main() -> int:
@@ -64,4 +76,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(check() if "--check" in sys.argv else main())

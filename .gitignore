@@ -10,6 +10,12 @@ diagnostics/
 screenshots/
 tools/
 
+# Made by PyInstaller
+build/
+dist/
+*.spec
+icon.ico
+
 # Offline copies of the pip packages
 wheels/
 

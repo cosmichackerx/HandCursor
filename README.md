@@ -1,10 +1,52 @@
-# 🖐️ HandCursor
+<div align="center">
 
-Control your Windows PC by moving your hand in front of a webcam: move the cursor, click, drag, scroll, switch windows and type. Everything runs on your PC; no video leaves it.
+<img src="docs/logo.png" width="110" alt="HandCursor logo">
 
-Built with Python, Google MediaPipe and OpenCV.
+# HandCursor
 
-![The Gestures tab, listing every gesture with an on/off switch](docs/gestures.png)
+**Control your Windows PC by moving your hand in front of a camera.**
+
+[![Build](https://github.com/cosmichackerx/HandCursor/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/cosmichackerx/HandCursor/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/cosmichackerx/HandCursor)](https://github.com/cosmichackerx/HandCursor/releases/latest)
+[![MIT license](https://img.shields.io/github/license/cosmichackerx/HandCursor)](LICENSE)
+
+[**Download for Windows**](https://github.com/cosmichackerx/HandCursor/releases/latest) · [Gestures](#-gestures) · [How it works](#-how-it-works) · [Screenshots](#-screenshots)
+
+<img src="docs/home.png" width="820" alt="The Home tab, following a pointing hand and showing Moving cursor">
+
+</div>
+
+Move the cursor, click, drag, scroll, switch windows and type, all without touching the mouse. Everything runs on your PC; no video leaves it. Built with Python, Google MediaPipe and OpenCV.
+
+## 🧠 Features at a glance
+
+```mermaid
+mindmap
+  root((HandCursor))
+    Mouse
+      Move
+      Click and double-click
+      Right click
+      Drag
+      Scroll
+    Windows
+      Move a window
+      Minimize
+      Show all windows
+    Keyboard
+      Two-hand touch typing
+      One-hand palm and pinch
+      Shortcuts like Ctrl+C
+    Camera
+      PC webcam
+      Android phone over USB
+    App
+      Practice tab
+      Live settings
+      Light and dark themes
+      System tray
+      Global shortcut
+```
 
 ---
 
@@ -24,7 +66,64 @@ Built with Python, Google MediaPipe and OpenCV.
 
 ---
 
+## ⚙️ How it works
+
+Each camera frame goes through the same steps, about 30 times a second:
+
+```mermaid
+flowchart LR
+    A[PC webcam] --> C[Newest frame]
+    B[Android phone<br/>over USB] --> C
+    C --> D[Find the hand<br/>MediaPipe, 21 points]
+    D --> E[Recognise<br/>the gesture]
+    E --> F[Smooth the<br/>movement]
+    F --> G[Move, click, scroll<br/>or type in Windows]
+    D --> H[Live preview]
+```
+
+When a hand is in view, the first match below wins. That order is what stops a click from turning into something else halfway through:
+
+```mermaid
+flowchart TD
+    S([Hand in view]) --> K{Keyboard open?}
+    K -- Yes --> K1[Type]
+    K -- No --> T{Both hands open?}
+    T -- Yes --> T1[Show all windows]
+    T -- No --> P{Thumb and index touching?}
+    P -- Yes --> P1[Left click, or drag while held]
+    P -- No --> O{Open hand?}
+    O -- "Swipe down" --> O1[Minimize window]
+    O -- "Hold still" --> O2[Rest the cursor]
+    O -- No --> F{Fist?}
+    F -- Yes --> F1[Move window]
+    F -- No --> R{Three fingers up?}
+    R -- Yes --> R1[Scroll]
+    R -- No --> W{Two fingers up?}
+    W -- Yes --> W1[Right click]
+    W -- No --> M[Move cursor]
+```
+
+---
+
+## 📸 Screenshots
+
+| Gestures | Practice |
+|---|---|
+| ![The Gestures tab, listing every gesture with an on/off switch](docs/gestures.png) | ![The Practice tab, showing the drag exercise](docs/practice.png) |
+| **Cursor** | **Keyboard** |
+| ![The Cursor tab, with speed, steadiness and pinch settings](docs/cursor.png) | ![The Keyboard tab, with typing style and opening settings](docs/keyboard-settings.png) |
+| **Camera** | **Alter Cam** |
+| ![The Camera tab, with device and detection settings](docs/camera.png) | ![The Alter Cam tab, with the steps for connecting a phone](docs/alter-cam.png) |
+| **General** | **Light theme** |
+| ![The General tab, with theme, start-up and tray settings](docs/general.png) | ![The Home tab in the light theme, following an open hand](docs/home-light.png) |
+
+The hand in these pictures is a drawing, used in place of a camera image.
+
+---
+
 ## ⌨️ Virtual Keyboard
+
+![The on-screen keyboard, with the F and J keys lit under two fingertips](docs/keyboard.png)
 
 Type into any app without touching the laptop. The keyboard floats over your work and never takes focus, so text goes to the window you were already using.
 
@@ -73,35 +172,33 @@ One hand works too. Very quick taps can fall between camera frames, and two hand
 
 ## 🚀 Quick Start
 
-You need Windows 10 or 11, a webcam (or an Android phone and its USB cable), and [Python](https://www.python.org/downloads/). HandCursor is developed and tested on Python 3.15.
+You need Windows 10 or 11 and a webcam, or an Android phone and its USB cable.
 
-### 1. Install
+### Download the app
+
+1. Get **HandCursor-windows-x64.zip** from the [latest release](https://github.com/cosmichackerx/HandCursor/releases/latest) and extract it.
+2. Open the **HandCursor** folder and run **HandCursor.exe**. Python isn't needed.
+
+The app isn't code-signed, so Windows may show "Windows protected your PC". If you trust the download, choose **More info**, then **Run anyway**.
+
+### Or run it from source
+
+This needs [Python](https://www.python.org/downloads/). HandCursor is developed and tested on Python 3.15.
 
 ```powershell
 git clone https://github.com/cosmichackerx/HandCursor.git
 cd HandCursor
 py -3.15 -m pip install -r requirements.txt
-```
-
-### 2. Run
-
-Double-click **`run.bat`**, or:
-
-```powershell
 py -3.15 main.py
 ```
 
-### 3. Use it
+After the first time, you can double-click **`run.bat`**.
+
+### Use it
 - Press **Start**, or **Ctrl + Alt + H** from any app, to start or stop tracking.
 - Open **Practice** to try every gesture on a target.
-
-  ![The Practice tab, showing the drag exercise](docs/practice.png)
-
 - Settings live in tabs, apply right away and save by themselves. **Cursor feel** on the Home tab has three presets.
 - **Alter Cam** uses an Android phone as the camera through its USB cable, for PCs without one. The tab lists the steps. Android 12 or newer needs no app on the phone; older phones use the IP Webcam app. The first time, the tab downloads 11 MB from the official [scrcpy](https://github.com/Genymobile/scrcpy) release into `tools/`.
-
-  ![The Alter Cam tab, with the steps for connecting a phone](docs/alter-cam.png)
-
 - **Mini view** shows a small always-on-top camera window while you work in other apps.
 - Minimizing sends HandCursor to the **system tray**, where it keeps running. You can turn this off in **General**.
 
@@ -166,6 +263,8 @@ HandCursor/
 │   ├── key_click.wav        # Click sound
 │   ├── touch_tuning.json    # Learned typing settings
 │   └── icon.jpg             # App icon artwork
+├── docs/                    # Pictures for this page
+├── .github/workflows/       # Automatic tests, builds and releases
 ├── scripts/                 # Typing trainer and gesture checks
 └── tests/                   # Automated tests, with simulated hands
 ```
@@ -178,7 +277,33 @@ py -3.15 -m unittest discover -s tests
 
 ---
 
+## 🚢 Releases
+
+GitHub Actions tests and builds every change. Pushing a version tag also publishes it:
+
+```mermaid
+flowchart LR
+    A[Push to main] --> B[Run the tests]
+    T[Push a tag<br/>such as v1.1.0] --> B
+    B --> C[Build<br/>HandCursor.exe]
+    C --> D[Start the built app<br/>to check it works]
+    D --> E{Version tag?}
+    E -- Yes --> F[Publish the release<br/>with zip and checksum]
+    E -- No --> G[Keep the build<br/>as an artifact]
+```
+
+```powershell
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+---
+
 ## 🙏 Credits
 
 - `assets/hand_landmarker.task` is Google's [MediaPipe](https://github.com/google-ai-edge/mediapipe) hand model.
 - Alter Cam's direct connection uses [scrcpy](https://github.com/Genymobile/scrcpy), downloaded separately when you set it up.
+
+## 📄 License
+
+HandCursor is available under the [MIT License](LICENSE).

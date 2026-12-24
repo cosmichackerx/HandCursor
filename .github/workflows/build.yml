@@ -1,0 +1,93 @@
+# Every push to main is tested and built. Pushing a tag such as v1.2.0 also
+# publishes the build as a GitHub release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+          cache: pip
+
+      - name: Install
+        run: python -m pip install -r requirements.txt pyinstaller
+
+      - name: Test
+        run: python -m unittest discover -s tests
+
+      - name: Build HandCursor.exe
+        run: |
+          python -c "from gui.theme import app_icon; app_icon(256).save('icon.ico', sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])"
+          pyinstaller main.py --name HandCursor --windowed --noconfirm --icon icon.ico `
+            --add-data "assets;assets" --collect-all mediapipe --collect-data customtkinter `
+            --hidden-import pystray._win32
+          Copy-Item LICENSE, README.md dist/HandCursor
+          Copy-Item docs dist/HandCursor -Recurse
+
+      - name: Check the built app
+        run: |
+          $check = Start-Process dist/HandCursor/HandCursor.exe --check -PassThru -Wait
+          if ($check.ExitCode -ne 0) { throw "Hand tracking failed in the built app: $($check.ExitCode)" }
+          $app = Start-Process dist/HandCursor/HandCursor.exe -PassThru
+          foreach ($second in 1..60) {
+            Start-Sleep 1
+            $app.Refresh()
+            if ($app.HasExited) { throw "The app closed by itself: $($app.ExitCode)" }
+            if ($app.MainWindowTitle -eq "HandCursor") { break }
+          }
+          if ($app.MainWindowTitle -ne "HandCursor") { throw "The window never opened." }
+          Stop-Process $app
+          $app.WaitForExit()
+          Remove-Item dist/HandCursor/settings.json, dist/HandCursor/_internal/diagnostics -Recurse -Force -ErrorAction SilentlyContinue
+
+      - name: Zip
+        run: |
+          Compress-Archive dist/HandCursor HandCursor-windows-x64.zip
+          $hash = (Get-FileHash HandCursor-windows-x64.zip).Hash.ToLower()
+          "$hash  HandCursor-windows-x64.zip" | Set-Content SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HandCursor-windows-x64
+          path: |
+            HandCursor-windows-x64.zip
+            SHA256SUMS.txt
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Publish the release
+        run: |
+          gh run download "$GITHUB_RUN_ID" --name HandCursor-windows-x64
+          cat > notes.md <<'NOTES'
+          ## Install
+
+          1. Download **HandCursor-windows-x64.zip** below and extract it.
+          2. Open the **HandCursor** folder and run **HandCursor.exe**. Python isn't needed.
+
+          The app isn't code-signed, so Windows may show "Windows protected your PC". If you trust this download, choose **More info**, then **Run anyway**. To check the file first, compare its SHA-256 with `SHA256SUMS.txt`.
+          NOTES
+          gh release create "$TAG" HandCursor-windows-x64.zip SHA256SUMS.txt \
+            --title "HandCursor $TAG" --notes-file notes.md --generate-notes --verify-tag

@@ -8,13 +8,15 @@ from __future__ import annotations
 
 import json
 import logging
+import sys
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 from typing import Any, Dict
 
 logger = logging.getLogger(__name__)
 
-_CONFIG_DIR = Path(__file__).resolve().parent
+# The packaged app keeps its settings beside HandCursor.exe.
+_CONFIG_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
 _DEFAULT_CONFIG_PATH = _CONFIG_DIR / "settings.json"
 
 
