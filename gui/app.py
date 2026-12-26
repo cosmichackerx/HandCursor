@@ -692,9 +692,13 @@ class HandCursorApp(ctk.CTk):
             self._move_drag_cursor(res.cursor_x, res.cursor_y)
             return
 
+        if self._drag_blocked:
+            # The fist that could not move anything has opened: carry on as usual.
+            self._drag_blocked = False
+            self._gesture_engine.reset_drag()
+
         if gesture == Gesture.OPEN_HAND:
             self._pointer.hold()
-            self._drag_blocked = False
             if self._drag_active:
                 self._move_drag_cursor(res.cursor_x, res.cursor_y)
                 self._release_drag()
@@ -705,15 +709,12 @@ class HandCursorApp(ctk.CTk):
                 res.is_triggered
                 and self._is_gesture_enabled("minimize")
                 and not self._drag_active
-                and not self._drag_blocked
             ):
                 CursorController.minimize_window()
                 logger.info("Gesture Action: Foreground window minimized.")
             return
 
         if self._drag_active:
-            return
-        if self._drag_blocked:
             return
 
         if gesture == Gesture.SCROLL:

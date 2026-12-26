@@ -109,6 +109,24 @@ SWP_NOACTIVATE = 0x0010
 # CursorController
 # ---------------------------------------------------------------------------
 
+_SM_SWAPBUTTON = 23
+_SWAPPED_BUTTONS = {
+    MOUSEEVENTF_LEFTDOWN: MOUSEEVENTF_RIGHTDOWN,
+    MOUSEEVENTF_LEFTUP: MOUSEEVENTF_RIGHTUP,
+    MOUSEEVENTF_RIGHTDOWN: MOUSEEVENTF_LEFTDOWN,
+    MOUSEEVENTF_RIGHTUP: MOUSEEVENTF_LEFTUP,
+}
+
+
+def _button(flag: int) -> int:
+    """Return the physical button for a click.
+
+    ``mouse_event`` presses physical buttons, so with the buttons swapped in
+    Windows settings a "left" press would arrive as a right click.
+    """
+    return _SWAPPED_BUTTONS[flag] if _user32.GetSystemMetrics(_SM_SWAPBUTTON) else flag
+
+
 class CursorController:
     """Provides low-level mouse, keyboard, and media control.
 
@@ -172,8 +190,8 @@ class CursorController:
     def left_click() -> None:
         """Perform a left mouse click (down + up)."""
         try:
-            _user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
-            _user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_LEFTDOWN), 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_LEFTUP), 0, 0, 0, 0)
         except Exception:
             pass
 
@@ -181,8 +199,8 @@ class CursorController:
     def right_click() -> None:
         """Perform a right mouse click (down + up)."""
         try:
-            _user32.mouse_event(MOUSEEVENTF_RIGHTDOWN, 0, 0, 0, 0)
-            _user32.mouse_event(MOUSEEVENTF_RIGHTUP, 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_RIGHTDOWN), 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_RIGHTUP), 0, 0, 0, 0)
         except Exception:
             pass
 
@@ -199,11 +217,11 @@ class CursorController:
     def double_click() -> None:
         """Perform a double left-click with a short inter-click delay."""
         try:
-            _user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
-            _user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_LEFTDOWN), 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_LEFTUP), 0, 0, 0, 0)
             time.sleep(0.05)
-            _user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
-            _user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_LEFTDOWN), 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_LEFTUP), 0, 0, 0, 0)
         except Exception:
             pass
 
@@ -211,7 +229,7 @@ class CursorController:
     def start_drag() -> None:
         """Press the left mouse button (begin drag)."""
         try:
-            _user32.mouse_event(MOUSEEVENTF_LEFTDOWN, 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_LEFTDOWN), 0, 0, 0, 0)
         except Exception:
             pass
 
@@ -219,7 +237,7 @@ class CursorController:
     def end_drag() -> None:
         """Release the left mouse button (end drag)."""
         try:
-            _user32.mouse_event(MOUSEEVENTF_LEFTUP, 0, 0, 0, 0)
+            _user32.mouse_event(_button(MOUSEEVENTF_LEFTUP), 0, 0, 0, 0)
         except Exception:
             pass
 

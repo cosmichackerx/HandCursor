@@ -19,6 +19,8 @@ from test_gesture_scenarios import make_hand
 class Desk:
     """A fake desktop driven by the real app logic."""
 
+    grab = None  # Replaces what happens when a fist closes over a window
+
     def __init__(self, seed=0, sensitivity=1.5, noise=0.0015, fps=30.0, mode="trackpad"):
         self.rng = random.Random(seed)
         self.noise, self.fps, self.now = noise, fps, 50.0
@@ -59,7 +61,7 @@ class Desk:
             patch.object(CursorController, "end_drag", log("up")),
             patch.object(CursorController, "right_click", log("right")),
             patch.object(CursorController, "scroll", lambda delta: self.wheel.append(delta)),
-            patch.object(CursorController, "start_window_move", lambda: self.events.append(("grab", self.cursor)) or True),
+            patch.object(CursorController, "start_window_move", self.grab or (lambda: self.events.append(("grab", self.cursor)) or True)),
             patch.object(CursorController, "move_window_by", lambda *_: True),
         ):
             result = self.app._gesture_engine.update(hand, self.now)
@@ -83,6 +85,29 @@ class Desk:
 
 
 class TestPointerControl(unittest.TestCase):
+    def test_a_fist_over_a_protected_window_does_not_lock_the_mouse(self):
+        for seed in range(10):
+            desk = Desk(seed)
+            desk.morph("pointer", "pointer", 0.5)
+
+            def refuse():
+                CursorController._window_move_blocked = True
+                return False
+
+            with patch.object(Desk, "grab", staticmethod(refuse)):
+                desk.morph("pointer", "fist", 0.2)
+                desk.morph("fist", "fist", 0.5)
+            CursorController._window_move_blocked = False
+            self.assertEqual(desk.names(), [])
+            before = desk.cursor
+            desk.morph("fist", "pointer", 0.2)
+            desk.morph("pointer", "pointer", 0.6, 0.5, 0.6)
+            self.assertNotEqual(desk.cursor, before)
+            desk.morph("pointer", "pinch", 0.2)
+            desk.morph("pinch", "pinch", 0.15)
+            desk.morph("pinch", "pointer", 0.2)
+            self.assertEqual(desk.names(), ["down", "up"], seed)
+
     def click_trials(self, **world):
         for seed in range(40):
             desk = Desk(seed, **world)
