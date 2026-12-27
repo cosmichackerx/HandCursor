@@ -30,8 +30,12 @@ You need Windows 10 or 11 and a webcam, or an Android phone and its USB cable.
 
 ### Download the app
 
-1. Get **HandCursor-windows-x64.zip** from the [latest release](https://github.com/cosmichackerx/HandCursor/releases/latest) and extract it.
-2. Open the **HandCursor** folder and run **HandCursor.exe**. Python isn't needed.
+Get one of these from the [latest release](https://github.com/cosmichackerx/HandCursor/releases/latest). Python isn't needed.
+
+| Download | How to run it |
+|---|---|
+| **HandCursor-portable.exe** | A single file. Put it in its own folder and run it. Your settings and signs are saved beside it. |
+| **HandCursor-windows-x64.zip** | Extract it, open the **HandCursor** folder and run **HandCursor.exe**. It starts faster and includes the project documents. |
 
 The app isn't code-signed, so Windows may show "Windows protected your PC". If you trust the download, choose **More info**, then **Run anyway**.
 
@@ -361,17 +365,17 @@ GitHub Actions tests and builds every change. Pushing a version tag also publish
 ```mermaid
 flowchart LR
     A[Push to main] --> B[Run the tests]
-    T[Push a tag<br/>such as v1.1.0] --> B
-    B --> C[Build<br/>HandCursor.exe]
-    C --> D[Start the built app<br/>to check it works]
+    T[Push a tag<br/>such as v1.1.1] --> B
+    B --> C[Build the zip and<br/>portable exe]
+    C --> D[Start both apps<br/>to check they work]
     D --> E{Version tag?}
-    E -- Yes --> F[Publish the release<br/>with zip and checksum]
+    E -- Yes --> F[Publish the release<br/>with exe, zip and checksums]
     E -- No --> G[Keep the build<br/>as an artifact]
 ```
 
 ```powershell
-git tag v1.1.0
-git push origin v1.1.0
+git tag -a v1.1.1 -m "What's new in this version"
+git push origin v1.1.1
 ```
 
 ---

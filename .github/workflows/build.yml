@@ -62,13 +62,13 @@ jobs:
             Get-Process $name | Stop-Process -Force
             $app.WaitForExit()
           }
-          Remove-Item dist/HandCursor/settings.json, dist/HandCursor/diagnostics -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item dist/HandCursor/settings.json, dist/HandCursor/diagnostics, dist/HandCursor/screenshots -Recurse -Force -ErrorAction SilentlyContinue
 
       - name: Zip
         run: |
           Compress-Archive dist/HandCursor HandCursor-windows-x64.zip
-          $hash = (Get-FileHash HandCursor-windows-x64.zip).Hash.ToLower()
-          "$hash  HandCursor-windows-x64.zip" | Set-Content SHA256SUMS.txt
+          Get-FileHash HandCursor-windows-x64.zip, dist/HandCursor-portable.exe |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content SHA256SUMS.txt
 
       - uses: actions/upload-artifact@v7
         with:
@@ -96,13 +96,21 @@ jobs:
       - name: Publish the release
         run: |
           gh run download "$GITHUB_RUN_ID" --name HandCursor-windows-x64
-          cat > notes.md <<'NOTES'
+          gh run download "$GITHUB_RUN_ID" --name HandCursor-portable
+          tr -d '\r' < SHA256SUMS.txt | sha256sum --check
+          # An annotated tag's message becomes the "what's new" text.
+          tag=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq 'select(.object.type == "tag").object.sha')
+          if [ -n "$tag" ]; then gh api "repos/$GH_REPO/git/tags/$tag" --jq .message > notes.md; fi
+          cat >> notes.md <<'NOTES'
+
           ## Install
 
-          1. Download **HandCursor-windows-x64.zip** below and extract it.
-          2. Open the **HandCursor** folder and run **HandCursor.exe**. Python isn't needed.
+          Python isn't needed. Choose one download:
+
+          - **HandCursor-portable.exe**: a single file. Put it in its own folder and run it; it keeps your settings and signs beside itself.
+          - **HandCursor-windows-x64.zip**: starts faster and includes the project documents. Extract it, open the **HandCursor** folder and run **HandCursor.exe**.
 
           The app isn't code-signed, so Windows may show "Windows protected your PC". If you trust this download, choose **More info**, then **Run anyway**. To check the file first, compare its SHA-256 with `SHA256SUMS.txt`.
           NOTES
-          gh release create "$TAG" HandCursor-windows-x64.zip SHA256SUMS.txt \
+          gh release create "$TAG" HandCursor-portable.exe HandCursor-windows-x64.zip SHA256SUMS.txt \
             --title "HandCursor $TAG" --notes-file notes.md --generate-notes --verify-tag

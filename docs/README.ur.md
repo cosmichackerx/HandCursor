@@ -16,8 +16,8 @@ HandCursor ایک مفت اور اوپن سورس ماؤس اور کی بورڈ 
 
 آپ کو Windows 10 یا 11 اور ایک ویب کیم چاہیے، یا اینڈرائیڈ فون اور اس کی USB کیبل۔
 
-1. [تازہ ترین ریلیز](https://github.com/cosmichackerx/HandCursor/releases/latest) سے **HandCursor-windows-x64.zip** ڈاؤن لوڈ کر کے کھولیں (extract)۔
-2. **HandCursor** فولڈر میں **HandCursor.exe** چلائیں۔ Python کی ضرورت نہیں۔
+1. [تازہ ترین ریلیز](https://github.com/cosmichackerx/HandCursor/releases/latest) سے **HandCursor-portable.exe** ڈاؤن لوڈ کریں۔ Python کی ضرورت نہیں۔
+2. اسے الگ فولڈر میں رکھ کر چلائیں۔ آپ کی ترتیبات اور اشارے اسی فولڈر میں محفوظ ہوتے ہیں۔ چاہیں تو اس کی جگہ **HandCursor-windows-x64.zip** لیں، اسے کھولیں (extract) اور **HandCursor.exe** چلائیں۔
 3. **Start** دبائیں، یا کسی بھی ایپ سے <bdi dir="ltr">**Ctrl + Alt + H**</bdi> دبائیں۔
 4. **Practice** ٹیب میں ہر اشارے کی مشق کریں۔
 
