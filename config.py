@@ -74,6 +74,10 @@ class AppConfig:
     # ── Gestures enable / disable ────────────────────────────────────────
     gestures_enabled: Dict[str, bool] = field(default_factory=_default_gestures)
 
+    # ── The user's own signs (AI Lab) ────────────────────────────────────
+    signs_enabled: bool = True
+    sign_confidence: float = 0.85  # How sure the network must be
+
     # ── GUI ──────────────────────────────────────────────────────────────
     show_camera_preview: bool = True
     overlay_opacity: float = 0.8

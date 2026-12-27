@@ -7,6 +7,7 @@ venv/
 # Made by the app on each PC
 settings.json
 diagnostics/
+my_signs/
 screenshots/
 tools/
 

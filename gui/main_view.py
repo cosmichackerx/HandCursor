@@ -8,6 +8,7 @@ import customtkinter as ctk
 
 from core.hotkey import HOTKEY_LABEL
 from gui import theme
+from gui.ai_lab import AiLabPage
 from gui.alter_cam import AlterCamPage
 from gui.practice import PracticePage
 from gui.widgets import Card, ChoiceRow, Page, SliderRow, SwitchRow, button, segmented
@@ -38,7 +39,8 @@ GESTURE_EMOJI = {
 }
 
 TABS = [
-    ("home", "Home"), ("gestures", "Gestures"), ("practice", "Practice"), ("cursor", "Cursor"),
+    ("home", "Home"), ("gestures", "Gestures"), ("practice", "Practice"), ("lab", "AI Lab"),
+    ("cursor", "Cursor"),
     ("keyboard", "Keyboard"), ("camera", "Camera"),
     ("phone", "Alter Cam"), ("general", "General"),
 ]
@@ -67,6 +69,7 @@ class MainView(ctk.CTkFrame):
             "home": self._build_home(),
             "gestures": self._build_gestures(),
             "practice": PracticePage(self),
+            "lab": self._build_lab(),
             "cursor": self._build_cursor(),
             "keyboard": self._build_keyboard(),
             "camera": self._build_camera(),
@@ -277,6 +280,13 @@ class MainView(ctk.CTkFrame):
         self._option(ChoiceRow, card, "phone_mode", "Connection", "Direct needs Android 12 or newer and no app. For older phones, use the IP Webcam app and choose front or back inside it.", {"direct": "Direct", "app": "IP Webcam app"})
         return page
 
+    def _build_lab(self) -> Page:
+        page = self._lab_page = AiLabPage(self, self._app)
+        card = page.options_card
+        self._option(SwitchRow, card, "signs_enabled", "Use my signs", "A trained sign does its action while tracking is on.")
+        self._option(SliderRow, card, "sign_confidence", "How sure it must be", "Raise it if a sign happens by accident. Lower it if a sign is missed.", 0.50, 0.99, percent, 0.01)
+        return page
+
     def _build_general(self) -> Page:
         page = Page(self, "General")
         card = Card(page, "Appearance").place_on()
@@ -358,9 +368,13 @@ class MainView(ctk.CTkFrame):
         self._preview.configure(
             image="", text="Your camera will appear here" if shown else "Camera preview is off"
         )
+        self._lab_page.clear_preview()
 
     def show_frame(self, image: ctk.CTkImage) -> None:
-        self._preview.configure(image=image, text="")
+        if self.current == "lab":
+            self._lab_page.show_frame(image)
+        else:
+            self._preview.configure(image=image, text="")
 
     def show_status(self, gesture: str, detail: str, pinch: float, pinching: bool) -> None:
         self._show_gesture(gesture, detail)

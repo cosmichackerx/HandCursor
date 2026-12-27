@@ -30,11 +30,15 @@ from core.phone_camera import PhoneCamera
 from core.cursor_controller import CursorController
 from core.flicker_logger import FlickerLogger
 from core.focus_locator import FocusWatcher
-from core.gesture_engine import Gesture, GestureEngine
+from core.gesture_engine import Gesture, GestureEngine, GestureResult
 from core.hand_tracker import HandData, HandTracker
 from core.hotkey import GlobalHotkey
 from core.key_click import play_key_click
 from core.pointer_motion import PointerMotion
+from core.sign_model import EVERYDAY, hand_points
+from core.signs import (
+    ACTIONS, EVERYDAY_SECONDS, TAKE_SECONDS, Recording, SignLibrary, SignRecognizer,
+)
 from core.touch_typing import TouchParams
 from core.virtual_keyboard import KeyboardSnapshot, VirtualKeyboard
 from gui import theme
@@ -59,6 +63,9 @@ _WHEEL_STEP = 40  # Fractions of a notch scroll smoothly in modern apps
 # With no hand in view, look for one less often to save power.
 _IDLE_AFTER_SECONDS = 5.0
 _IDLE_PAUSE_SECONDS = 0.10
+
+# Time to get the hand ready before a sign is recorded.
+_COUNTDOWN_SECONDS = 3.0
 
 # ── Thread ↔ GUI message types ──────────────────────────────────────────────
 
@@ -175,6 +182,12 @@ class HandCursorApp(ctk.CTk):
             touch_params=TouchParams.load(),
         )
         self._keyboard_snapshot = KeyboardSnapshot()
+        # The user's own signs. The worker reads the network; only Tk replaces it.
+        self.signs = SignLibrary(Path(config.config_path).resolve().parent / "my_signs")
+        self.recording: Optional[Recording] = None
+        self.hand_shape: Optional[np.ndarray] = None  # Latest hand, for the AI Lab
+        self._sign_recognizer = SignRecognizer()
+
         self._focus_watcher = FocusWatcher()
         self._focus_watcher.start()
 
@@ -377,6 +390,8 @@ class HandCursorApp(ctk.CTk):
             self._worker_thread = None
 
         self._close_keyboard()
+        self.recording = None
+        self.hand_shape = None
 
         self._close_camera()
 
@@ -389,6 +404,21 @@ class HandCursorApp(ctk.CTk):
 
         self._view.show_state("stopped")
         logger.info("Tracking stopped.")
+
+    def start_recording(self, sign_id: str) -> bool:
+        """Count down, then record one take of a sign. Turns the camera on if needed."""
+        self._start_tracking()
+        if not self._running:
+            return False
+        if self._paused:
+            self._toggle_pause()
+        seconds = EVERYDAY_SECONDS if sign_id == EVERYDAY else TAKE_SECONDS
+        self.recording = Recording(sign_id, time.perf_counter() + _COUNTDOWN_SECONDS, seconds)
+        return True
+
+    @property
+    def is_tracking(self) -> bool:
+        return self._running and not self._paused
 
     def _open_camera(self) -> Camera:
         config = self.config
@@ -463,8 +493,20 @@ class HandCursorApp(ctk.CTk):
                         last_hand_time = started
                         hand_data = hands[0]
                         self._last_hand_data = hand_data
+                        self.hand_shape = hand_points(hand_data)
 
-                        if self._update_keyboard(hand_data, time.perf_counter(), hands):
+                        recording = self.recording
+                        if recording is not None:
+                            # The hand is posing, so it must not move or click.
+                            self._release_drag()
+                            self._close_keyboard()
+                            self._pointer.hold()
+                            self._gesture_engine.reset_tracking_state()
+                            recording.add(self.hand_shape, time.perf_counter())
+                            gesture_name = "Recording"
+                            if draw_preview:
+                                self._hand_tracker.draw_landmarks(frame, hand_data)
+                        elif self._update_keyboard(hand_data, time.perf_counter(), hands):
                             # The keyboard owns the hand: no cursor, clicks or
                             # Task View until it closes.
                             self._two_hand_open_frames = 0
@@ -488,10 +530,16 @@ class HandCursorApp(ctk.CTk):
                                 CursorController.show_task_view()
                                 logger.info("Gesture Action: Windows Task View opened.")
 
+                            sign_name = self._update_sign(self.hand_shape, time.perf_counter())
+
                             # Update gesture engine
-                            res = self._gesture_engine.update(hand_data)
+                            if sign_name:
+                                self._gesture_engine.reset_tracking_state()
+                                res = GestureResult()
+                            else:
+                                res = self._gesture_engine.update(hand_data)
                             gesture = res.gesture
-                            gesture_name = self._format_gesture_name(gesture)
+                            gesture_name = sign_name or self._format_gesture_name(gesture)
                             if self._is_gesture_enabled("show_task_view"):
                                 if both_open:
                                     gesture_name = f"Both hands open: {self._two_hand_open_frames}/4"
@@ -512,6 +560,7 @@ class HandCursorApp(ctk.CTk):
                             if self._drag_active or gesture == Gesture.MINIMIZE:
                                 self._keyboard.suppress_raise(time.perf_counter(), 1.5)
                     else:
+                        self.hand_shape = None
                         self._update_keyboard(None, time.perf_counter())
                         self._handle_tracking_loss()
                 except Exception:
@@ -623,6 +672,37 @@ class HandCursorApp(ctk.CTk):
         """Close the keyboard when tracking pauses or stops."""
         self._keyboard.hide(time.perf_counter())
         self._keyboard_snapshot = self._keyboard.snapshot()
+
+    def _update_sign(self, shape: np.ndarray, now: float) -> str:
+        """Run the user's own signs; return the name of the one being held, or ""."""
+        model = self.signs.model
+        if (
+            model is None
+            or not self.config.signs_enabled
+            or self._left_down
+            or self._gesture_engine.is_pinching
+        ):
+            self._sign_recognizer.reset()
+            return ""
+
+        answer = model.decide(shape[None], self.config.sign_confidence)[0][0]
+        sign = self.signs.get(answer)
+        if sign is None or sign.action == "none":
+            answer = EVERYDAY
+        title, action, repeats = ACTIONS[sign.action if sign else "none"]
+        state = self._sign_recognizer.update(answer, now, repeats)
+
+        if self._drag_active:
+            # Closing the hand for a thumbs up can grab a window on the way. Let
+            # go of it only for a certain sign, so a real grip isn't dropped.
+            if not state.fired:
+                return ""
+            self._release_drag()
+        if state.fired:
+            action()
+            logger.info("Sign action: %s.", title)
+        held = self.signs.get(state.sign) if state.held else None
+        return held.name if held else ""
 
     def _update_two_hand_open(self, hands: list[HandData]) -> bool:
         """Require two stable open palms before requesting Windows Task View."""
@@ -880,7 +960,7 @@ class HandCursorApp(ctk.CTk):
             has_overlay = self._overlay is not None and self._overlay.is_alive
             self._preview_wanted = has_overlay or (
                 self.config.show_camera_preview
-                and self._view.current == "home"
+                and self._view.current in ("home", "lab")
                 and self.winfo_viewable()
             )
             if self._keyboard_overlay is not None:

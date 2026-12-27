@@ -36,13 +36,19 @@ _OVERSAMPLE = 4  # Drawn large and shrunk, so icons stay sharp on scaled display
 
 GLYPHS = {
     "home": 0xE80F, "gestures": 0xE7C9, "practice": 0xE7FC, "cursor": 0xE962,
-    "keyboard": 0xE765, "camera": 0xE722, "general": 0xE713, "phone": 0xE8EA,
+    "keyboard": 0xE765, "camera": 0xE722, "general": 0xE713, "phone": 0xE8EA, "lab": 0xE99A,
     "play": 0xE768, "stop": 0xE71A, "pause": 0xE769, "mini": 0xE8A7,
     "scroll": 0xE8CB, "check": 0xE73E,
 }
 
 
+@lru_cache(maxsize=None)
 def font(size: int = 13, bold: bool = False) -> ctk.CTkFont:
+    """Return a shared font.
+
+    A discarded font calls Tk when it is cleaned up. Python may do that on the
+    tracking thread, which would then freeze, so fonts are kept instead.
+    """
     return ctk.CTkFont(family="Segoe UI", size=size, weight="bold" if bold else "normal")
 
 

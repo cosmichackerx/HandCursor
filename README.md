@@ -47,6 +47,7 @@ After the first time, you can double-click **`run.bat`**.
 - Open **Practice** to try every gesture on a target.
 - Settings live in tabs, apply right away and save by themselves. **Cursor feel** on the Home tab has three presets.
 - **Alter Cam** uses an Android phone as the camera through its USB cable, for PCs without one. The tab lists the steps. Android 12 or newer needs no app on the phone; older phones use the IP Webcam app. The first time, the tab downloads 11 MB from the official [scrcpy](https://github.com/Genymobile/scrcpy) release into `tools/`.
+- **AI Lab** teaches HandCursor your own hand signs. See [below](#-ai-lab-teach-it-your-own-signs).
 - **Mini view** shows a small always-on-top camera window while you work in other apps.
 - Minimizing sends HandCursor to the **system tray**, where it keeps running. You can turn this off in **General**.
 
@@ -74,6 +75,10 @@ mindmap
     Camera
       PC webcam
       Android phone over USB
+    AI Lab
+      Teach your own signs
+      Accuracy and confusion matrix
+      Rules you can follow
     App
       Practice tab
       Live settings
@@ -152,6 +157,34 @@ flowchart TD
 | ![The General tab, with theme, start-up and tray settings](docs/general.png) | ![The Home tab in the light theme, following an open hand](docs/home-light.png) |
 
 The hand in the pictures and the animation is a drawing, used in place of a camera image.
+
+---
+
+## 🧪 AI Lab: teach it your own signs
+
+Record a hand sign, train a small neural network on it, and choose what it does: volume, media keys, slides, zoom, copy, paste and more.
+
+1. Open **AI Lab** and record your **everyday hand** three times: point, pinch, scroll and make a fist as usual. This teaches the network what should trigger nothing.
+2. Add a sign, choose its action, and record it three times. Move your hand a little while it records.
+3. Press **Train**. Training runs on your PC and takes a few seconds.
+
+Hold a trained sign for about a third of a second to use it. Volume keeps changing while you hold. A sign that looks like a gesture HandCursor already uses is turned down, so the two can't clash.
+
+```mermaid
+flowchart LR
+    A[21 hand points] --> B[46 features<br/>no position or size]
+    B --> C[Hidden layer<br/>32 ReLU units]
+    C --> D[Softmax<br/>one chance per sign]
+    D --> E{Sure enough and<br/>like its examples?}
+    E -- No --> F[Everyday hand:<br/>do nothing]
+    E -- Yes --> G{Held steady?}
+    G -- Yes --> H[Do the action]
+```
+
+- **Supervised learning, from scratch.** The network, backpropagation and the Adam optimizer are written in NumPy in `core/sign_model.py`. Google's MediaPipe model still finds the hand.
+- **Honest testing.** Frames of one recording are nearly the same, so whole recordings are held out for testing. The tab shows accuracy, recall, precision and a confusion matrix.
+- **A rule-based rival.** `core/sign_rules.py` names five common signs by forward chaining over IF-THEN rules. The tab shows its reasoning and compares its accuracy with the network's.
+- **Private.** Only hand points are saved, in the `my_signs` folder beside your settings. No pictures are kept.
 
 ---
 
@@ -243,6 +276,9 @@ HandCursor/
 │   ├── smoothing.py         # 1 Euro filter
 │   ├── window_mover.py      # Steps for moving a window
 │   ├── flicker_logger.py    # Local diagnostics report
+│   ├── sign_model.py        # Trainable neural network for your own signs
+│   ├── sign_rules.py        # Expert system: IF-THEN rules and forward chaining
+│   ├── signs.py             # Recording, storing and using your signs
 │   ├── touch_typing.py      # Two-hand fingertip tap detection
 │   ├── key_click.py         # Click sound
 │   ├── hotkey.py            # Ctrl + Alt + H from any app
@@ -252,6 +288,7 @@ HandCursor/
 │   ├── app.py               # Window, tracking loop and mouse actions
 │   ├── main_view.py         # Sidebar and the page for each tab
 │   ├── alter_cam.py         # Alter Cam tab
+│   ├── ai_lab.py            # AI Lab tab: record, train and inspect
 │   ├── practice.py          # Guided gesture practice
 │   ├── theme.py             # Colours, fonts and icons (light and dark)
 │   ├── widgets.py           # Cards and setting rows
