@@ -47,14 +47,18 @@ def main() -> int:
     """Launch the HandCursor application."""
     # Ensure Windows per-monitor DPI awareness for pixel-perfect cursor positioning
     if sys.platform == "win32":
+        import ctypes
         try:
-            import ctypes
             ctypes.windll.shcore.SetProcessDpiAwareness(2)
         except Exception:
             try:
                 ctypes.windll.user32.SetProcessDPIAware()
             except Exception:
                 pass
+
+    if sys.platform == "win32" and not getattr(sys, "frozen", False):
+        # Otherwise the taskbar groups the app with Python and shows its icon.
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("cosmichackerx.HandCursor")
 
     setup_logging()
     # Crashes inside native libraries skip Python's errors; note where they were.

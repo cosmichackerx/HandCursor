@@ -13,6 +13,7 @@ import subprocess
 import sys
 import threading
 import time
+import tkinter as tk
 from collections import deque
 from dataclasses import dataclass, fields
 from pathlib import Path
@@ -22,7 +23,7 @@ from typing import Any, Callable, Optional
 import cv2
 import customtkinter as ctk
 import numpy as np
-from PIL import Image, ImageOps, ImageTk
+from PIL import Image, ImageOps
 
 # ── Project imports ──────────────────────────────────────────────────────────
 from config import AppConfig
@@ -106,9 +107,12 @@ class HandCursorApp(ctk.CTk):
         self.minsize(900, 560)
         self.configure(fg_color=theme.BACKGROUND)
         self.protocol("WM_DELETE_WINDOW", self._on_close)
-        self._window_icon = ImageTk.PhotoImage(theme.app_icon(64), master=self)
-        # customtkinter sets its own icon shortly after start-up.
-        self.after(300, lambda: self.iconphoto(True, self._window_icon))
+        # Setting an .ico here also stops customtkinter from applying its own.
+        self.iconbitmap(default=str(theme.WINDOW_ICON_PATH))
+        try:
+            self.bind_all("<TouchpadScroll>", self._on_fine_scroll)
+        except tk.TclError:
+            pass  # Tk 8 reports every scroll as MouseWheel
 
         # ── State ────────────────────────────────────────────────────────
         self._running = False
@@ -1054,6 +1058,17 @@ class HandCursorApp(ctk.CTk):
     def _call_ui(self, action: Callable[[], None]) -> None:
         """Run something on the Tk thread; safe to call from any thread."""
         self._ui_calls.put(action)
+
+    @staticmethod
+    def _on_fine_scroll(event: Any) -> None:
+        """Pass fine scrolling on as ordinary wheel events.
+
+        Tk 9 reports steps smaller than a wheel notch, such as those from a
+        touchpad or the scroll gesture, as a separate event no widget handles.
+        """
+        delta = (int(event.delta) & 0xFFFF ^ 0x8000) - 0x8000  # Low half: vertical, signed
+        if delta and not isinstance(event.widget, str):
+            event.widget.event_generate("<MouseWheel>", delta=delta, x=event.x, y=event.y)
 
     def _show_window(self) -> None:
         self.deiconify()

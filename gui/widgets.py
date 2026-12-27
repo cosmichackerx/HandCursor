@@ -8,6 +8,8 @@ import customtkinter as ctk
 
 from gui import theme
 
+_WHEEL_PIXELS = 0.6  # Per wheel unit; a notch is 120 units
+
 
 class Page(ctk.CTkScrollableFrame):
     """A scrolling page with a heading."""
@@ -18,6 +20,7 @@ class Page(ctk.CTkScrollableFrame):
             scrollbar_button_color=theme.RAISED_HOVER, scrollbar_button_hover_color=theme.MUTED,
         )
         self._scrollbar.configure(width=12)
+        self._scroll_rest = 0.0
         for part in (self, self._parent_canvas):
             part.bind("<Configure>", lambda _e: self.after_idle(self._update_scrollbar), add="+")
         ctk.CTkLabel(
@@ -35,6 +38,22 @@ class Page(ctk.CTkScrollableFrame):
             self._scrollbar.grid_remove()
         else:
             self._scrollbar.grid()
+
+    def _mouse_wheel_all(self, event) -> None:
+        """Replaces customtkinter's handler, which is slow and drops small steps."""
+        if not self._check_if_valid_scroll(event.widget) or self._parent_canvas.yview() == (0.0, 1.0):
+            return
+        self._scroll_rest -= event.delta * _WHEEL_PIXELS * self._get_widget_scaling()
+        pixels = int(self._scroll_rest)
+        self._scroll_rest -= pixels
+        self._parent_canvas.yview("scroll", pixels, "units")
+
+    def _check_if_valid_scroll(self, widget) -> bool:
+        if isinstance(widget, str):  # A menu that Tk made itself
+            return False
+        if isinstance(widget, ctk.CTkSlider):
+            widget = widget.master
+        return super()._check_if_valid_scroll(widget)
 
     def on_show(self) -> None:
         """Called each time the page becomes visible."""
@@ -116,6 +135,8 @@ class SliderRow(SettingRow):
             command=changed, progress_color=theme.ACCENT, button_color=theme.ACCENT,
             button_hover_color=theme.ACCENT_HOVER, fg_color=theme.RAISED,
         )
+        # Scrolling the page must not change a setting the pointer passes over.
+        self._slider._canvas.unbind("<MouseWheel>")
         self._slider.grid(row=0, column=1, sticky="e")
         self.refresh(value)
 

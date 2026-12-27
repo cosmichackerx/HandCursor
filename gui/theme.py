@@ -30,7 +30,9 @@ ON_ACCENT: Color = ("#ffffff", "#06231c")
 WARNING: Color = ("#a86400", "#f2b04a")
 DANGER: Color = ("#c93a3a", "#f07070")
 
-_ICON_PATH = Path(__file__).resolve().parent.parent / "assets" / "icon.jpg"
+_ASSETS = Path(__file__).resolve().parent.parent / "assets"
+_ICON_PATH = _ASSETS / "icon.jpg"
+WINDOW_ICON_PATH = _ASSETS / "icon.ico"
 _GLYPH_FONTS = ("SegoeIcons.ttf", "segmdl2.ttf")  # Windows 11, then Windows 10
 _OVERSAMPLE = 4  # Drawn large and shrunk, so icons stay sharp on scaled displays
 

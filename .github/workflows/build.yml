@@ -31,8 +31,7 @@ jobs:
 
       - name: Build HandCursor.exe
         run: |
-          python -c "from gui.theme import app_icon; app_icon(256).save('icon.ico', sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])"
-          pyinstaller main.py --name HandCursor --windowed --noconfirm --icon icon.ico `
+          pyinstaller main.py --name HandCursor --windowed --noconfirm --icon assets/icon.ico `
             --add-data "assets;assets" --collect-all mediapipe --collect-data customtkinter `
             --hidden-import pystray._win32
           Copy-Item LICENSE, README.md dist/HandCursor
@@ -40,7 +39,7 @@ jobs:
 
       - name: Build the single-file HandCursor-portable.exe
         run: |
-          pyinstaller main.py --name HandCursor-portable --onefile --windowed --noconfirm --icon icon.ico `
+          pyinstaller main.py --name HandCursor-portable --onefile --windowed --noconfirm --icon assets/icon.ico `
             --add-data "assets;assets" --collect-all mediapipe --collect-data customtkinter `
             --hidden-import pystray._win32
 

@@ -15,7 +15,6 @@ tools/
 build/
 dist/
 *.spec
-icon.ico
 
 # Offline copies of the pip packages
 wheels/

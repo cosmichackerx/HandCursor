@@ -12,7 +12,7 @@
 
 [**Download for Windows**](https://github.com/cosmichackerx/HandCursor/releases/latest) · [Gestures](#-gestures) · [How it works](#-how-it-works) · [AI Lab](#-ai-lab-teach-it-your-own-signs) · [Project report](#-project-report-slides-and-viva) · [Screenshots](#-screenshots) · [FAQ](#-faq) · [اردو](docs/README.ur.md)
 
-<img src="docs/demo.gif" width="760" alt="HandCursor recognising a hand as it points, pinches to click, right-clicks, scrolls and moves a window">
+<img src="docs/demo.gif" width="760" alt="HandCursor recognising a hand as it points, pinches to click, right-clicks, scrolls, moves a window and uses its own trained signs in the AI Lab">
 
 </div>
 
