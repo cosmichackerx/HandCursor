@@ -10,13 +10,19 @@
 [![Latest release](https://img.shields.io/github/v/release/cosmichackerx/HandCursor)](https://github.com/cosmichackerx/HandCursor/releases/latest)
 [![MIT license](https://img.shields.io/github/license/cosmichackerx/HandCursor)](LICENSE)
 
-[**Download for Windows**](https://github.com/cosmichackerx/HandCursor/releases/latest) · [Gestures](#-gestures) · [How it works](#-how-it-works) · [Screenshots](#-screenshots) · [FAQ](#-faq)
+[**Download for Windows**](https://github.com/cosmichackerx/HandCursor/releases/latest) · [Gestures](#-gestures) · [How it works](#-how-it-works) · [AI Lab](#-ai-lab-teach-it-your-own-signs) · [Project report](#-project-report-slides-and-viva) · [Screenshots](#-screenshots) · [FAQ](#-faq) · [اردو](docs/README.ur.md)
 
 <img src="docs/demo.gif" width="760" alt="HandCursor recognising a hand as it points, pinches to click, right-clicks, scrolls and moves a window">
 
 </div>
 
 HandCursor is a free, open-source virtual mouse and keyboard. Move the cursor, click, drag, scroll, switch windows and type in any app, all without touching the mouse. Hand tracking runs on your PC, so no video leaves it. Built with Python, Google MediaPipe and OpenCV.
+
+<div align="center">
+
+<img src="docs/project/en/images/infographic-en.png" width="620" alt="HandCursor at a glance: 21 hand points, 9 gestures, PEAS, four kinds of AI and test results">
+
+</div>
 
 ## 🚀 Quick Start
 
@@ -144,6 +150,37 @@ flowchart TD
 
 ---
 
+## 🤖 HandCursor as an AI agent
+
+HandCursor is a **model-based reflex agent**: it follows condition-action rules, and remembers earlier frames, such as a held pinch or a window being moved.
+
+| PEAS | In HandCursor |
+|---|---|
+| **Performance** | Right gesture, few accidental clicks, smooth cursor, fast response |
+| **Environment** | Hands, light, background and the Windows desktop |
+| **Actuators** | Mouse, keys, scrolling and window control |
+| **Sensors** | Webcam or Android phone camera |
+
+![HandCursor as a model-based reflex agent](docs/project/en/images/agent-en.png)
+
+It combines four kinds of AI: **deep learning** finds the hand (Google's MediaPipe), **rules** name the gestures, **supervised learning** adds your own signs, and **random search** tunes the on-screen keyboard.
+
+---
+
+## 📚 Project report, slides and viva
+
+Documents about the whole project, in English and Urdu:
+
+| Document | English | اردو |
+|---|---|---|
+| Report, with PEAS | [PDF](docs/project/en/HandCursor-Report-EN.pdf) | [PDF](docs/project/ur/HandCursor-Report-UR.pdf) |
+| 38 viva questions and answers | [PDF](docs/project/en/HandCursor-Viva-EN.pdf) | [PDF](docs/project/ur/HandCursor-Viva-UR.pdf) |
+| Presentation, with speaker notes | [PowerPoint](docs/project/en/HandCursor-Slides-EN.pptx) · [PDF](docs/project/en/HandCursor-Slides-EN.pdf) | [PowerPoint](docs/project/ur/HandCursor-Slides-UR.pptx) · [PDF](docs/project/ur/HandCursor-Slides-UR.pdf) |
+| Mind map, flowcharts and infographic | [Images](docs/project/en/images) | [تصاویر](docs/project/ur/images) |
+| README | This page | [اردو README](docs/README.ur.md) |
+
+---
+
 ## 📸 Screenshots
 
 | Gestures | Practice |
@@ -155,6 +192,8 @@ flowchart TD
 | ![The Camera tab, with device and detection settings](docs/camera.png) | ![The Alter Cam tab, with the steps for connecting a phone](docs/alter-cam.png) |
 | **General** | **Home, light theme** |
 | ![The General tab, with theme, start-up and tray settings](docs/general.png) | ![The Home tab in the light theme, following an open hand](docs/home-light.png) |
+| **AI Lab** | |
+| ![The AI Lab tab, naming a sign and showing the rules behind the answer](docs/ai-lab.png) | |
 
 The hand in the pictures and the animation is a drawing, used in place of a camera image.
 
@@ -300,7 +339,8 @@ HandCursor/
 │   ├── key_click.wav        # Click sound
 │   ├── touch_tuning.json    # Learned typing settings
 │   └── icon.jpg             # App icon artwork
-├── docs/                    # Pictures for this page
+├── docs/                    # Pictures for this page and the Urdu README
+│   └── project/             # Report, slides, viva and diagrams (English and Urdu)
 ├── .github/workflows/       # Automatic tests, builds and releases
 ├── scripts/                 # Typing trainer and gesture checks
 └── tests/                   # Automated tests, with simulated hands
