@@ -15,9 +15,10 @@ from typing import Any, Dict
 
 logger = logging.getLogger(__name__)
 
-# The packaged app keeps its settings beside HandCursor.exe.
-_CONFIG_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
-_DEFAULT_CONFIG_PATH = _CONFIG_DIR / "settings.json"
+# The packaged app keeps its files beside its exe: the single-file build unpacks
+# its code into a temporary folder that is deleted on exit.
+DATA_DIR = Path(sys.executable if getattr(sys, "frozen", False) else __file__).resolve().parent
+_DEFAULT_CONFIG_PATH = DATA_DIR / "settings.json"
 
 
 def _default_gestures() -> Dict[str, bool]:

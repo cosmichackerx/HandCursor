@@ -15,7 +15,7 @@ ROOT_DIR = Path(__file__).resolve().parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from config import AppConfig
+from config import DATA_DIR, AppConfig
 from gui.app import HandCursorApp
 
 
@@ -58,7 +58,7 @@ def main() -> int:
 
     setup_logging()
     # Crashes inside native libraries skip Python's errors; note where they were.
-    crash_log = ROOT_DIR / "diagnostics" / "crash.log"
+    crash_log = DATA_DIR / "diagnostics" / "crash.log"
     crash_log.parent.mkdir(exist_ok=True)
     faulthandler.enable(crash_log.open("a", encoding="utf-8"))
     logger = logging.getLogger("HandCursor")

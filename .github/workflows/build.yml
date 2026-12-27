@@ -38,21 +38,31 @@ jobs:
           Copy-Item LICENSE, README.md dist/HandCursor
           Copy-Item docs dist/HandCursor -Recurse
 
-      - name: Check the built app
+      - name: Build the single-file HandCursor-portable.exe
         run: |
-          $check = Start-Process dist/HandCursor/HandCursor.exe --check -PassThru -Wait
-          if ($check.ExitCode -ne 0) { throw "Hand tracking failed in the built app: $($check.ExitCode)" }
-          $app = Start-Process dist/HandCursor/HandCursor.exe -PassThru
-          foreach ($second in 1..60) {
-            Start-Sleep 1
-            $app.Refresh()
-            if ($app.HasExited) { throw "The app closed by itself: $($app.ExitCode)" }
-            if ($app.MainWindowTitle -eq "HandCursor") { break }
+          pyinstaller main.py --name HandCursor-portable --onefile --windowed --noconfirm --icon icon.ico `
+            --add-data "assets;assets" --collect-all mediapipe --collect-data customtkinter `
+            --hidden-import pystray._win32
+
+      - name: Check the built apps
+        run: |
+          foreach ($exe in "dist/HandCursor/HandCursor.exe", "dist/HandCursor-portable.exe") {
+            $name = [IO.Path]::GetFileNameWithoutExtension($exe)
+            $check = Start-Process $exe --check -PassThru -Wait
+            if ($check.ExitCode -ne 0) { throw "Hand tracking failed in ${name}: $($check.ExitCode)" }
+            $app = Start-Process $exe -PassThru
+            $opened = $false
+            foreach ($second in 1..90) {
+              Start-Sleep 1
+              if ($app.HasExited) { throw "$name closed by itself: $($app.ExitCode)" }
+              # The single-file app shows its window from a second process.
+              if ((Get-Process $name).MainWindowTitle -contains "HandCursor") { $opened = $true; break }
+            }
+            if (-not $opened) { throw "The $name window never opened." }
+            Get-Process $name | Stop-Process -Force
+            $app.WaitForExit()
           }
-          if ($app.MainWindowTitle -ne "HandCursor") { throw "The window never opened." }
-          Stop-Process $app
-          $app.WaitForExit()
-          Remove-Item dist/HandCursor/settings.json, dist/HandCursor/_internal/diagnostics -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item dist/HandCursor/settings.json, dist/HandCursor/diagnostics -Recurse -Force -ErrorAction SilentlyContinue
 
       - name: Zip
         run: |
@@ -66,6 +76,11 @@ jobs:
           path: |
             HandCursor-windows-x64.zip
             SHA256SUMS.txt
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: HandCursor-portable
+          path: dist/HandCursor-portable.exe
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

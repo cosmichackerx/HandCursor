@@ -27,6 +27,7 @@ from typing import Callable, List, Optional, Tuple
 import cv2
 import numpy as np
 
+from config import DATA_DIR
 from core.camera import Camera
 
 logger = logging.getLogger(__name__)
@@ -39,7 +40,7 @@ _DOWNLOAD_URL = (
 _DOWNLOAD_SHA256 = "f5f70ed1f7fa09577f1b6d79743623bfd52f325c5e4d3c37eec6771d8234e0fa"
 _DOWNLOAD_FILES = ("adb.exe", "AdbWinApi.dll", "AdbWinUsbApi.dll", "scrcpy-server")
 
-TOOLS_DIR = Path(__file__).resolve().parent.parent / "tools" / "scrcpy"
+TOOLS_DIR = DATA_DIR / "tools" / "scrcpy"
 _REMOTE_SERVER = "/data/local/tmp/handcursor-scrcpy.jar"
 _IP_WEBCAM_PORT = 8080
 _DIRECT_MIN_SDK = 31  # Android 12

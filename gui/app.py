@@ -7,6 +7,7 @@ owns every widget: other threads reach it through queues, never directly.
 from __future__ import annotations
 
 import logging
+import os
 import queue
 import subprocess
 import sys
@@ -1078,7 +1079,10 @@ class HandCursorApp(ctk.CTk):
 
         try:
             flags = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
-            subprocess.Popen(command, cwd=cwd, creationflags=flags)
+            # Without this, the new single-file app would reuse this one's temporary
+            # folder, which is deleted when this one closes.
+            env = {**os.environ, "PYINSTALLER_RESET_ENVIRONMENT": "1"}
+            subprocess.Popen(command, cwd=cwd, creationflags=flags, env=env)
         except OSError:
             logger.exception("Could not restart HandCursor.")
             return

@@ -17,6 +17,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Deque, Dict, List, Optional
 
+from config import DATA_DIR
+
 
 @dataclass
 class FrameSample:
@@ -33,7 +35,7 @@ class FlickerLogger:
 
     def __init__(self, max_samples: int = 300, report_dir: Optional[Path] = None) -> None:
         self.max_samples = max_samples
-        self.report_dir = report_dir or (Path(__file__).resolve().parent.parent / "diagnostics")
+        self.report_dir = report_dir or (DATA_DIR / "diagnostics")
         self.report_dir.mkdir(parents=True, exist_ok=True)
         self.report_path = self.report_dir / "flicker_report.json"
         self._samples: Deque[FrameSample] = deque(maxlen=max_samples)
